@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Maringa: Business Operations Dashboard (Next.js Frontend)
 
-## Getting Started
+This is the interactive frontend dashboard for Maringa. It provides finance managers, accountants, and operators with a unified workspace to manage multi-currency wallets, monitor real-time ledger audits, coordinate sequential milestone escrows, and view incoming payments and split distributions.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🏗️ System Topology & Integration Diagram
+
+The frontend interacts with the NestJS BFF (Backend-For-Frontend) via REST APIs and listens to real-time broadcasts over WebSockets.
+
+```mermaid
+graph TD
+    subgraph Client Layer
+        NextJS[Next.js Dashboard]
+        Freighter[Freighter Wallet / Stellar Keys]
+    end
+
+    subgraph API Gateway & Core
+        NestJS[NestJS App Server]
+        WSS[WebSocket Gateway]
+    end
+
+    subgraph Storage & Caching
+        Postgres[(PostgreSQL Ledger DB)]
+        Redis[(Redis Idempotency / Cache)]
+    end
+
+    subgraph Messaging
+        RabbitMQ[RabbitMQ Event Bus]
+    end
+
+    subgraph Stellar Settlement Layer
+        Stellar[Stellar RPC / Horizon]
+        Soroban[Soroban WASM Contracts]
+    end
+
+    NextJS -->|REST API Requests| NestJS
+    NextJS -->|WebSockets Logs Feed| WSS
+    NextJS -->|Client-Side Signs| Freighter
+    NestJS -->|TypeORM| Postgres
+    NestJS -->|Idempotency Locks| Redis
+    NestJS -->|Publish / Subscribe| RabbitMQ
+    NestJS -->|RPC Node Transactions| Stellar
+    Stellar -.->|Executes On-chain| Soroban
+    RabbitMQ -->|Event Feed Broadcast| WSS
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🎨 Design System & Layouts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+*   **Responsive Geometric Layout:** Grid-based glassmorphism panels featuring electric-indigo glows and slate color palettes.
+*   **Ledger Inspector:** Expandable tree rendering debit and credit lines for every posted transaction to verify balanced states.
+*   **Milestone Escrow Manager:** Sequencer controls that deploy, fund, and release milestone funds interactively.
+*   **Live Broadcast Logs Feed:** Real-time event consumer listening to WebSocket events, falling back gracefully to mock simulations when offline.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🚀 Running Locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Configure Environment
+Create a local env file:
+```bash
+cp .env.example .env
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Start Development Server
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:3000` to view the dashboard.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🧪 CI/CD Workflow
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The project's GitHub Actions workflow is located at [.github/workflows/ci.yml](file:///home/samuel/works/waves/maringa/frontend/.github/workflows/ci.yml). On every push or pull request to the `main` branch, it runs:
+1.  **Code Checkout**
+2.  **Node.js Environment Setup**
+3.  **Dependencies Installation** (`npm ci`)
+4.  **Lint checks**
+5.  **Next.js Production Build** (`npm run build` using Turbopack compiler)
