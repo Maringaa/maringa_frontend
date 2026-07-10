@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 
-// Shared Types
 import {
   Organization,
   Member,
@@ -11,7 +10,7 @@ import {
   Invoice,
   Escrow,
   JournalEntry,
-} from '../../../backend/src/types';
+} from '../types';
 
 export default function Home() {
   // Navigation State
