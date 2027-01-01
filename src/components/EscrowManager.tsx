@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Escrow } from '@/types';
 
 interface EscrowManagerProps {
@@ -28,6 +28,23 @@ export function EscrowManager({
   onFundEscrow,
   onReleaseMilestone,
 }: EscrowManagerProps) {
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const numericAmount = Number(escrowAmount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setFormError('Escrow amount must be greater than 0.');
+      return;
+    }
+    if (escrowMilestonesCount < 1 || escrowMilestonesCount > 10) {
+      setFormError('Milestones count must be between 1 and 10.');
+      return;
+    }
+    setFormError(null);
+    onCreateEscrow(e);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -130,7 +147,7 @@ export function EscrowManager({
           <h3 className="text-md font-bold text-white uppercase tracking-wider">
             Initialize Escrow
           </h3>
-          <form onSubmit={onCreateEscrow} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="text-xs text-[#9CA3AF] block mb-1">
                 Contractor Wallet
@@ -172,11 +189,16 @@ export function EscrowManager({
                 type="number"
                 value={escrowMilestonesCount}
                 onChange={(e) =>
-                  onEscrowMilestonesCountChange(parseInt(e.target.value, 10) || 1)
+                  onEscrowMilestonesCountChange(parseInt(e.target.value, 10) || 0)
                 }
                 className="w-full bg-[#1A1D28] border border-[#262936] rounded-lg p-2.5 text-sm text-white"
               />
             </div>
+            {formError && (
+              <p role="alert" className="text-xs text-red-400">
+                {formError}
+              </p>
+            )}
             <button
               type="submit"
               className="w-full py-2.5 bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-sm rounded-lg transition-all"
