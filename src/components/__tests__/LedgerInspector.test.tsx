@@ -46,4 +46,30 @@ describe('LedgerInspector', () => {
     expect(screen.getByText('-₦150,000')).toBeInTheDocument();
     expect(screen.getByText('+₦150,000')).toBeInTheDocument();
   });
+
+  it('displays $ currency symbol for USDC accounts', () => {
+    const usdcEntry: JournalEntry[] = [
+      {
+        id: 'je_usdc',
+        description: 'Stellar USDC Split',
+        correlationId: 'corr_usdc',
+        postedAt: '2026-07-10T10:00:00Z',
+        lines: [
+          { accountId: '1000-TREASURY-USDC', type: 'DEBIT', amount: 500 },
+          { accountId: '1000-SUPPLIER-USDC', type: 'CREDIT', amount: 500 },
+        ],
+      },
+    ];
+
+    render(
+      <LedgerInspector
+        journalEntries={usdcEntry}
+        expandedJournalId="je_usdc"
+        onToggleExpand={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('-$500')).toBeInTheDocument();
+    expect(screen.getByText('+$500')).toBeInTheDocument();
+  });
 });

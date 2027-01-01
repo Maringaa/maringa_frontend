@@ -65,24 +65,29 @@ export function LedgerInspector({
                           <span className="text-right">Debit</span>
                           <span className="text-right">Credit</span>
                         </div>
-                        {je.lines.map((l, index) => (
-                          <div
-                            key={index}
-                            className="grid grid-cols-3 p-3 text-xs border-b border-[#262936]/40 last:border-0"
-                          >
-                            <span className="font-mono text-white">{l.accountId}</span>
-                            <span className="text-right text-[#EF4444] font-semibold">
-                              {l.type === 'DEBIT'
-                                ? `-₦${l.amount.toLocaleString()}`
-                                : ''}
-                            </span>
-                            <span className="text-right text-[#10B981] font-semibold">
-                              {l.type === 'CREDIT'
-                                ? `+₦${l.amount.toLocaleString()}`
-                                : ''}
-                            </span>
-                          </div>
-                        ))}
+                        {je.lines.map((l, index) => {
+                          const symbol = l.accountId.toUpperCase().includes('USDC')
+                            ? '$'
+                            : '₦';
+                          return (
+                            <div
+                              key={index}
+                              className="grid grid-cols-3 p-3 text-xs border-b border-[#262936]/40 last:border-0"
+                            >
+                              <span className="font-mono text-white">{l.accountId}</span>
+                              <span className="text-right text-[#EF4444] font-semibold">
+                                {l.type === 'DEBIT'
+                                  ? `-${symbol}${l.amount.toLocaleString()}`
+                                  : ''}
+                              </span>
+                              <span className="text-right text-[#10B981] font-semibold">
+                                {l.type === 'CREDIT'
+                                  ? `+${symbol}${l.amount.toLocaleString()}`
+                                  : ''}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     </td>
                   </tr>
