@@ -11,6 +11,10 @@ import {
   Escrow,
   JournalEntry,
 } from '../types';
+import { FreighterConnect } from '@/components/FreighterConnect';
+import { WalletsGrid } from '@/components/WalletsGrid';
+import { LedgerInspector } from '@/components/LedgerInspector';
+import { EscrowManager } from '@/components/EscrowManager';
 
 export default function Home() {
   // Navigation State
@@ -654,6 +658,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
+            <FreighterConnect />
             <div className="flex items-center gap-2 bg-[#1A1D28] border border-[#262936] p-1 rounded-lg">
               <button
                 onClick={() => setSandboxMode(true)}
@@ -777,119 +782,17 @@ export default function Home() {
             )}
 
             {/* TAB CONTENT: Multi-Wallet Setup */}
-            {activeTab === 'wallets' && (
-              <div className="space-y-6">
-                <h2 className="text-xl font-extrabold text-white">Multi-Wallet Architecture</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {wallets.map((w) => (
-                    <div key={w.id} className="p-6 rounded-xl bg-[#12141C] border border-[#262936] space-y-4">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${w.type === 'TREASURY' ? 'bg-[#6366F1]/10 text-[#6366F1]' : w.type === 'TAX' ? 'bg-red-500/10 text-red-400' : 'bg-amber-500/10 text-amber-400'}`}>
-                            {w.type}
-                          </span>
-                          <h3 className="font-bold text-white mt-1.5">{w.name}</h3>
-                        </div>
-                        <span className="text-[10px] text-[#6B7280] font-mono">{w.id}</span>
-                      </div>
-
-                      <div className="space-y-1">
-                        {Object.entries(w.availableBalance).map(([cur, val]) => (
-                          <div key={cur} className="flex justify-between">
-                            <span className="text-sm text-[#9CA3AF]">{cur} Available</span>
-                            <span className="text-sm font-bold text-white">
-                              {cur === 'NGN' ? '₦' : '$'}{val.toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
-                        {Object.entries(w.reservedBalance).map(([cur, val]) => (
-                          <div key={cur} className="flex justify-between">
-                            <span className="text-sm text-[#6B7280]">{cur} Locked (Escrow)</span>
-                            <span className="text-sm font-bold text-amber-500">
-                              {cur === 'NGN' ? '₦' : '$'}{val.toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="pt-2 border-t border-[#262936] flex justify-between items-center text-xs text-[#6B7280]">
-                        <span>Stellar Key:</span>
-                        <span className="font-mono text-white select-all">{w.stellarAddress}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            {activeTab === 'wallets' && <WalletsGrid wallets={wallets} />}
 
             {/* TAB CONTENT: Double-Entry Ledger */}
             {activeTab === 'ledger' && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-xl font-extrabold text-white">Double-Entry Ledger</h2>
-                  <p className="text-xs text-[#9CA3AF]">
-                    Immutable accounting trail where total debits must equal total credits.
-                  </p>
-                </div>
-
-                <div className="glass-panel rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-[#1A1D28] border-b border-[#262936] text-xs font-bold text-[#9CA3AF] uppercase">
-                        <th className="p-4">Journal ID</th>
-                        <th className="p-4">Description</th>
-                        <th className="p-4">Correlation Key</th>
-                        <th className="p-4">Posted Date</th>
-                        <th className="p-4 text-right">Details</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#262936] text-sm">
-                      {journalEntries.map((je) => (
-                        <React.Fragment key={je.id}>
-                          <tr className="hover:bg-[#12141C] transition-colors">
-                            <td className="p-4 font-mono text-white text-xs">{je.id}</td>
-                            <td className="p-4 font-medium">{je.description}</td>
-                            <td className="p-4 text-xs font-mono text-[#9CA3AF]">{je.correlationId}</td>
-                            <td className="p-4 text-xs text-[#9CA3AF]">{new Date(je.postedAt).toLocaleString()}</td>
-                            <td className="p-4 text-right">
-                              <button
-                                onClick={() => setExpandedJournalId(expandedJournalId === je.id ? null : je.id)}
-                                className="text-[#6366F1] hover:underline text-xs font-semibold"
-                              >
-                                {expandedJournalId === je.id ? 'Collapse' : 'Inspect Path'}
-                              </button>
-                            </td>
-                          </tr>
-                          {expandedJournalId === je.id && (
-                            <tr className="bg-[#1A1D28]/30">
-                              <td colSpan={5} className="p-4">
-                                <div className="border border-[#262936] rounded-lg overflow-hidden bg-[#12141C]">
-                                  <div className="grid grid-cols-3 p-3 bg-[#1A1D28] text-xs font-bold text-[#9CA3AF] border-b border-[#262936]">
-                                    <span>Account Code</span>
-                                    <span className="text-right">Debit</span>
-                                    <span className="text-right">Credit</span>
-                                  </div>
-                                  {je.lines.map((l, index) => (
-                                    <div key={index} className="grid grid-cols-3 p-3 text-xs border-b border-[#262936]/40 last:border-0">
-                                      <span className="font-mono text-white">{l.accountId}</span>
-                                      <span className="text-right text-[#EF4444] font-semibold">
-                                        {l.type === 'DEBIT' ? `-₦${l.amount.toLocaleString()}` : ''}
-                                      </span>
-                                      <span className="text-right text-[#10B981] font-semibold">
-                                        {l.type === 'CREDIT' ? `+₦${l.amount.toLocaleString()}` : ''}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </td>
-                            </tr>
-                          )}
-                        </React.Fragment>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              <LedgerInspector
+                journalEntries={journalEntries}
+                expandedJournalId={expandedJournalId}
+                onToggleExpand={(id) =>
+                  setExpandedJournalId(expandedJournalId === id ? null : id)
+                }
+              />
             )}
 
             {/* TAB CONTENT: Workflows & Programmable Splits */}
@@ -958,134 +861,18 @@ export default function Home() {
 
             {/* TAB CONTENT: Escrow Manager */}
             {activeTab === 'escrow' && (
-              <div className="space-y-6">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h2 className="text-xl font-extrabold text-white">Stellar Milestone Escrow</h2>
-                    <p className="text-xs text-[#9CA3AF]">
-                      Milestone contracts locked in Soroban WASM smart contracts on-chain.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <div className="lg:col-span-2 space-y-6">
-                    {escrows.map((esc) => (
-                      <div key={esc.id} className="p-6 rounded-xl bg-[#12141C] border border-[#262936] space-y-4">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-400">
-                              Soroban Escrow
-                            </span>
-                            <h3 className="font-bold text-white mt-1.5">Contract #{esc.id}</h3>
-                          </div>
-                          <span className="text-[10px] text-emerald-400 font-bold">{esc.status.toUpperCase()}</span>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4 text-xs text-[#9CA3AF]">
-                          <div>
-                            <span>Total Locked:</span>
-                            <p className="font-bold text-white text-sm">
-                              {esc.totalAmount.toLocaleString()} {esc.token}
-                            </p>
-                          </div>
-                          <div>
-                            <span>Deposited Balance:</span>
-                            <p className="font-bold text-amber-500 text-sm">
-                              {esc.amountDeposited.toLocaleString()} {esc.token}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2 border-t border-[#262936] pt-4">
-                          <h4 className="text-xs font-bold text-white">MILESTONES TRACKER</h4>
-                          <div className="space-y-2">
-                            {esc.milestones.map((m) => (
-                              <div key={m.id} className="flex justify-between items-center bg-[#1A1D28] p-3 rounded-lg border border-[#262936]">
-                                <div>
-                                  <p className="text-xs font-semibold text-white">{m.description}</p>
-                                  <p className="text-[10px] text-[#9CA3AF]">Share: {m.percentage}%</p>
-                                </div>
-                                <div>
-                                  {esc.milestonesReleased >= m.id ? (
-                                    <span className="text-xs text-emerald-400 font-bold">Released</span>
-                                  ) : esc.status === 'funded' ? (
-                                    <button
-                                      onClick={() => handleReleaseMilestone(esc.id, m.id)}
-                                      className="px-3 py-1.5 bg-[#6366F1] hover:bg-[#4F46E5] text-white text-[10px] font-semibold rounded"
-                                    >
-                                      Approve & Release
-                                    </button>
-                                  ) : (
-                                    <span className="text-xs text-[#6B7280]">Locked</span>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {esc.status === 'created' && (
-                          <button
-                            onClick={() => handleFundEscrow(esc.id)}
-                            className="w-full py-2 bg-amber-500 hover:bg-amber-600 text-[#0A0B0D] font-bold text-xs rounded-lg transition-all"
-                          >
-                            Fund On-Chain Escrow
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="glass-panel p-6 rounded-xl h-fit space-y-4">
-                    <h3 className="text-md font-bold text-white uppercase tracking-wider">Initialize Escrow</h3>
-                    <form onSubmit={handleCreateEscrow} className="space-y-4">
-                      <div>
-                        <label className="text-xs text-[#9CA3AF] block mb-1">Contractor Wallet</label>
-                        <select className="w-full bg-[#1A1D28] border border-[#262936] rounded-lg p-2.5 text-sm text-white">
-                          <option>Aliko Cement Supplier (w_supplier_882)</option>
-                        </select>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="text-xs text-[#9CA3AF] block mb-1">Escrow Amount</label>
-                          <input
-                            type="number"
-                            value={escrowAmount}
-                            onChange={(e) => setEscrowAmount(e.target.value)}
-                            className="w-full bg-[#1A1D28] border border-[#262936] rounded-lg p-2.5 text-sm text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs text-[#9CA3AF] block mb-1">Token Asset</label>
-                          <select
-                            value={escrowAsset}
-                            onChange={(e) => setEscrowAsset(e.target.value)}
-                            className="w-full bg-[#1A1D28] border border-[#262936] rounded-lg p-2.5 text-sm text-white"
-                          >
-                            <option value="USDC">USDC (Stellar)</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="text-xs text-[#9CA3AF] block mb-1">Milestones count</label>
-                        <input
-                          type="number"
-                          value={escrowMilestonesCount}
-                          onChange={(e) => setEscrowMilestonesCount(parseInt(e.target.value))}
-                          className="w-full bg-[#1A1D28] border border-[#262936] rounded-lg p-2.5 text-sm text-white"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-2.5 bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-sm rounded-lg transition-all"
-                      >
-                        Deploy Soroban Escrow
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              </div>
+              <EscrowManager
+                escrows={escrows}
+                escrowAmount={escrowAmount}
+                escrowAsset={escrowAsset}
+                escrowMilestonesCount={escrowMilestonesCount}
+                onEscrowAmountChange={setEscrowAmount}
+                onEscrowAssetChange={setEscrowAsset}
+                onEscrowMilestonesCountChange={setEscrowMilestonesCount}
+                onCreateEscrow={handleCreateEscrow}
+                onFundEscrow={handleFundEscrow}
+                onReleaseMilestone={handleReleaseMilestone}
+              />
             )}
 
             {/* TAB CONTENT: Configuration */}
