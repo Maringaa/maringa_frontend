@@ -46,4 +46,30 @@ describe('EscrowManager', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve & Release' }));
     expect(onRelease).toHaveBeenCalledWith('esc_101', 2);
   });
+
+  it('blocks submission and shows alert when escrow amount is non-positive', () => {
+    const onCreate = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <EscrowManager
+        escrows={sampleEscrows}
+        escrowAmount="0"
+        escrowAsset="USDC"
+        escrowMilestonesCount={2}
+        onEscrowAmountChange={vi.fn()}
+        onEscrowAssetChange={vi.fn()}
+        onEscrowMilestonesCountChange={vi.fn()}
+        onCreateEscrow={onCreate}
+        onFundEscrow={vi.fn()}
+        onReleaseMilestone={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Deploy Soroban Escrow' }),
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Escrow amount must be greater than 0.',
+    );
+    expect(onCreate).not.toHaveBeenCalled();
+  });
 });
