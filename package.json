@@ -1,7 +1,12 @@
 {
   "name": "frontend",
   "version": "0.1.0",
-  "private": true,
+  "description": "Maringa Next.js business operations dashboard for multi-wallet management, double-entry ledger audits, and Stellar/Soroban escrows",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Maringaa/maringa_frontend.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

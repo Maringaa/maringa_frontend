@@ -75,9 +75,26 @@ Open `http://localhost:3000` to view the dashboard.
 
 ## 🧪 CI/CD Workflow
 
-The project's GitHub Actions workflow is located at [.github/workflows/ci.yml](file:///home/samuel/works/waves/maringa/frontend/.github/workflows/ci.yml). On every push or pull request to the `main` branch, it runs:
+The project's GitHub Actions workflow is located at [.github/workflows/ci.yml](.github/workflows/ci.yml). On every push or pull request to the `main` branch, it runs:
 1.  **Code Checkout**
 2.  **Node.js Environment Setup**
 3.  **Dependencies Installation** (`npm ci`)
-4.  **Lint checks**
-5.  **Next.js Production Build** (`npm run build` using Turbopack compiler)
+4.  **Lint checks** (`npm run lint`)
+5.  **Next.js Production Build** (`npm run build`)
+
+---
+
+## 🔗 Maringa Ecosystem Repositories
+
+- **Smart Contracts (Stellar / Soroban):** [Maringaa/maringaa_contract](https://github.com/Maringaa/maringaa_contract)
+- **Backend API & Double-Entry Ledger:** [Maringaa/maringaa_backend](https://github.com/Maringaa/maringaa_backend)
+- **Frontend Dashboard:** [Maringaa/maringa_frontend](https://github.com/Maringaa/maringa_frontend)
+- **Architecture & Specifications:** [Maringaa/maringa_docs](https://github.com/Maringaa/maringa_docs)
+
+---
+
+## 🤝 Contributing & License
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+Licensed under the [MIT License](LICENSE).
